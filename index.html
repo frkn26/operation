@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operasyon Takip Sistemi</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1>📋 OPERASYON TAKİP SİSTEMİ</h1>
+                <div class="header-actions">
+                    <button class="btn-login" id="loginBtn">
+                        <span id="loginBtnText">🔒 Giriş Yap</span>
+                    </button>
+                    <button class="theme-toggle" id="themeToggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="register">➕ Operasyon Kayıt</button>
+            <button class="tab-btn" data-tab="operations">📋 Operasyonlar</button>
+            <button class="tab-btn" data-tab="shared">🔗 Ortak Operasyonlar</button>
+            <button class="tab-btn" data-tab="waiting">⏳ Bekleyen Operasyonlar</button>
+            <button class="tab-btn" data-tab="stats">📈 İstatistikler</button>
+            <button class="tab-btn" data-tab="excel">📊 Excel</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Operasyon Kayıt Tab -->
+            <section id="register" class="tab-content active">
+                <div class="card">
+                    <h2>Yeni Operasyon Kayıt</h2>
+                    
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label>Ana Başlık</label>
+                            <button class="btn btn-secondary" id="manageCategoriesBtn" style="padding: 8px 16px; font-size: 0.85rem;">
+                                ⚙️ Ekle/Sil/Düzenle
+                            </button>
+                        </div>
+                        <div class="category-buttons" id="mainCategoryButtons">
+                            <button class="category-btn" data-category="4RO15">4RO15</button>
+                            <button class="category-btn" data-category="4RO16">4RO16</button>
+                            <button class="category-btn" data-category="4RO21">4RO21</button>
+                            <button class="category-btn" data-category="4RO33">4RO33</button>
+                            <button class="category-btn" data-category="4RO5">4RO5</button>
+                        </div>
+                        <input type="hidden" id="mainCategory">
+                        <div id="selectedCategory" class="selected-info"></div>
+                    </div>
+
+                    <div class="form-group" id="subCategorySection" style="display: none;">
+                        <label>İşlem Türü</label>
+                        <div class="category-buttons">
+                            <button class="sub-category-btn" data-subcategory="REMOVE">REMOVE</button>
+                            <button class="sub-category-btn" data-subcategory="INSTALL">INSTALL</button>
+                            <button class="sub-category-btn" data-subcategory="TEST">TEST</button>
+                            <button class="sub-category-btn" data-subcategory="SON">SON</button>
+                        </div>
+                        <input type="hidden" id="subCategory">
+                        <div id="selectedSubCategory" class="selected-info"></div>
+                    </div>
+
+                    <div id="shortcutSection" class="form-group" style="display: none;">
+                        <label>Kısayol Kodları</label>
+                        <div id="shortcutButtons" class="shortcut-buttons"></div>
+                    </div>
+
+                    <div class="form-group" id="operationCodeSection" style="display: none;">
+                        <label>Operasyon Kodu</label>
+                        <input type="text" id="operationCode" class="form-select" placeholder="Operasyon kodunu girin...">
+                    </div>
+
+                    <!-- Ortak Operasyon Bölümü -->
+                    <div class="form-group" id="sharedOperationBtnSection" style="display: none;">
+                        <button class="btn btn-secondary" id="sharedOperationBtn" style="width: 100%;">
+                            🔗 Ortak Operasyon Olarak Kaydet
+                        </button>
+                    </div>
+
+                    <div id="sharedOperationSection" style="display: none;">
+                        <div class="form-group">
+                            <label>Atölyeler (Birden fazla seçebilirsiniz)</label>
+                            <div class="workshop-grid">
+                                <label class="workshop-checkbox">
+                                    <input type="checkbox" value="RADAR"> RADAR
+                                </label>
+                                <label class="workshop-checkbox">
+                                    <input type="checkbox" value="ELEKTRİK"> ELEKTRİK
+                                </label>
+                                <label class="workshop-checkbox">
+                                    <input type="checkbox" value="MEKANİK"> MEKANİK
+                                </label>
+                                <label class="workshop-checkbox">
+                                    <input type="checkbox" value="GÖVDE"> GÖVDE
+                                </label>
+                                <label class="workshop-checkbox">
+                                    <input type="checkbox" value="YAPISAL"> YAPISAL
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="saveSection" style="display: none;">
+                        <button class="btn btn-primary btn-large" id="saveOperationBtn">💾 Operasyonu Kaydet</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Operasyonlar Tab -->
+            <section id="operations" class="tab-content">
+                <div class="card">
+                    <h2>Tüm Operasyonlar</h2>
+                    
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label>Durum Filtresi</label>
+                            <div class="status-filter-buttons">
+                                <button class="status-filter-btn active" data-status="">Tümü</button>
+                                <button class="status-filter-btn" data-status="open">Açık</button>
+                                <button class="status-filter-btn" data-status="waiting">Bekliyor</button>
+                                <button class="status-filter-btn" data-status="closed">Kapalı</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="operationsList"></div>
+                </div>
+            </section>
+
+            <!-- Ortak Operasyonlar Tab -->
+            <section id="shared" class="tab-content">
+                <div class="card">
+                    <h2>🔗 Ortak Operasyonlar</h2>
+                    
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label>Ana Başlık</label>
+                            <div class="category-filter-buttons">
+                                <button class="category-filter-btn active" data-category="">Tümü</button>
+                                <button class="category-filter-btn" data-category="4RO15">4RO15</button>
+                                <button class="category-filter-btn" data-category="4RO16">4RO16</button>
+                                <button class="category-filter-btn" data-category="4RO21">4RO21</button>
+                                <button class="category-filter-btn" data-category="4RO33">4RO33</button>
+                                <button class="category-filter-btn" data-category="4RO5">4RO5</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label>Atölye</label>
+                            <div class="workshop-filter-buttons">
+                                <button class="workshop-filter-btn active" data-workshop="">Tümü</button>
+                                <button class="workshop-filter-btn" data-workshop="RADAR">RADAR</button>
+                                <button class="workshop-filter-btn" data-workshop="ELEKTRİK">ELEKTRİK</button>
+                                <button class="workshop-filter-btn" data-workshop="MEKANİK">MEKANİK</button>
+                                <button class="workshop-filter-btn" data-workshop="GÖVDE">GÖVDE</button>
+                                <button class="workshop-filter-btn" data-workshop="YAPISAL">YAPISAL</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sharedOperationsList"></div>
+                </div>
+            </section>
+
+            <!-- Bekleyen Operasyonlar Tab -->
+            <section id="waiting" class="tab-content">
+                <div class="card">
+                    <h2>⏳ Bekleyen Operasyonlar</h2>
+                    
+                    <div class="waiting-filters">
+                        <button class="waiting-filter-btn active" data-filter="all">Tümü</button>
+                        <button class="waiting-filter-btn" data-filter="QA bekler">QA bekler</button>
+                        <button class="waiting-filter-btn" data-filter="MMN bekler">MMN bekler</button>
+                        <button class="waiting-filter-btn" data-filter="parça bekler">parça bekler</button>
+                    </div>
+
+                    <div id="waitingOperationsList"></div>
+                </div>
+            </section>
+
+            <!-- Excel Tab -->
+            <section id="excel" class="tab-content">
+                <div class="card">
+                    <h2>📊 Excel İçe/Dışa Aktarma</h2>
+                    
+                    <div class="excel-actions">
+                        <button class="btn btn-primary" id="exportExcel">
+                            📤 Excel'e Aktar
+                        </button>
+                        <button class="btn btn-secondary" id="importExcelBtn">
+                            📥 Excel'den İçe Aktar
+                        </button>
+                        <input type="file" id="importExcel" accept=".xlsx,.xls,.csv" style="display: none;">
+                    </div>
+
+                    <div class="info-box">
+                        <h3>📋 Bilgi</h3>
+                        <p><strong>Dışa Aktarma:</strong> Tüm operasyonlarınızı Excel dosyası olarak indirir.</p>
+                        <p><strong>İçe Aktarma:</strong> Excel dosyasından operasyonları sisteme yükler.</p>
+                        <p><strong>Format:</strong> Ana Başlık, İşlem Türü, Kod, Durum, Bekleme Nedeni, Ortak Operasyon, Atölyeler</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- İstatistikler Tab -->
+            <section id="stats" class="tab-content">
+                <div class="card">
+                    <h2>Genel İstatistikler</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📋</div>
+                            <div class="stat-info">
+                                <h3>Toplam Operasyon</h3>
+                                <p class="stat-value" id="totalOperations">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🔗</div>
+                            <div class="stat-info">
+                                <h3>Ortak Operasyon</h3>
+                                <p class="stat-value" id="sharedOperations">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card status-open">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-info">
+                                <h3>Açık</h3>
+                                <p class="stat-value" id="openOperations">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card status-waiting">
+                            <div class="stat-icon">⏳</div>
+                            <div class="stat-info">
+                                <h3>Bekliyor</h3>
+                                <p class="stat-value" id="waitingOperations">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card status-closed">
+                            <div class="stat-icon">🔒</div>
+                            <div class="stat-info">
+                                <h3>Kapalı</h3>
+                                <p class="stat-value" id="closedOperations">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 30px;">
+                        <h2>Ana Başlık Bazında İstatistikler</h2>
+                        <div id="categoryStats"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Excel Tab -->
+            <section id="excel" class="tab-content">
+                <div class="card">
+                    <h2>📊 Excel İçe/Dışa Aktarma</h2>
+                    
+                    <div class="excel-actions">
+                        <button class="btn btn-primary" id="exportExcel">
+                            📤 Excel'e Aktar
+                        </button>
+                        <button class="btn btn-secondary" id="importExcelBtn">
+                            📥 Excel'den İçe Aktar
+                        </button>
+                        <input type="file" id="importExcel" accept=".xlsx,.xls,.csv" style="display: none;">
+                    </div>
+
+                    <div class="info-box">
+                        <h3>📋 Bilgi</h3>
+                        <p><strong>Dışa Aktarma:</strong> Tüm operasyonlarınızı Excel dosyası olarak indirir.</p>
+                        <p><strong>İçe Aktarma:</strong> Excel dosyasından operasyonları sisteme yükler.</p>
+                        <p><strong>Format:</strong> Ana Başlık, İşlem Türü, Kod, Durum, Bekleme Nedeni, Ortak Operasyon, Atölyeler</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Operasyon Düzenle -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Operasyon Düzenle</h2>
+                <button class="close-btn" id="closeStatusModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalOperationInfo" class="modal-info"></div>
+                
+                <div class="form-group">
+                    <label>Durum</label>
+                    <div class="modal-status-buttons">
+                        <button class="modal-status-btn" data-status="open">Açık</button>
+                        <button class="modal-status-btn" data-status="waiting">Bekliyor</button>
+                        <button class="modal-status-btn" data-status="closed">Kapalı</button>
+                    </div>
+                    <input type="hidden" id="newStatus">
+                </div>
+
+                <div id="modalWaitingReasonGroup" class="form-group" style="display: none;">
+                    <label>Bekleme Nedeni</label>
+                    <div class="modal-reason-buttons">
+                        <button class="modal-reason-btn" data-reason="QA bekler">QA bekler</button>
+                        <button class="modal-reason-btn" data-reason="MMN bekler">MMN bekler</button>
+                        <button class="modal-reason-btn" data-reason="parça bekler">parça bekler</button>
+                    </div>
+                    <input type="hidden" id="modalWaitingReason">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelStatusUpdate">İptal</button>
+                <button class="btn btn-primary" id="confirmStatusUpdate">Güncelle</button>
+                <button class="btn btn-delete" id="deleteOperation">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Ortak Operasyon Düzenle -->
+    <div id="sharedStatusModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔗 Ortak Operasyon Düzenle</h2>
+                <button class="close-btn" id="closeSharedStatusModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalSharedOperationInfo" class="modal-info"></div>
+                
+                <div id="workshopStatusList"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelSharedStatus">İptal</button>
+                <button class="btn btn-delete" id="deleteSharedOperation">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Ana Başlık Yönetimi -->
+    <div id="categoryManagementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Ana Başlık Yönetimi</h2>
+                <button class="close-btn" id="closeCategoryManagement">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Yeni Ana Başlık Ekle</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="newCategoryInput" class="form-select" placeholder="Örn: 4RO25" style="flex: 1;">
+                        <button class="btn btn-primary" id="addCategoryBtn">Ekle</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mevcut Ana Başlıklar</label>
+                    <div id="categoriesList"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeCategoryManagementBtn">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Login -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>🔐 Giriş Yap</h2>
+                <button class="close-btn" id="closeLoginModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="passwordInput" class="form-select" placeholder="Şifrenizi girin...">
+                    <div id="loginError" class="login-error" style="display: none; color: #ef4444; margin-top: 8px; font-size: 0.9rem;">
+                        ❌ Hatalı şifre!
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelLogin">İptal</button>
+                <button class="btn btn-primary" id="confirmLogin">Giriş Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
